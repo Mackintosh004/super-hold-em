@@ -1,0 +1,70 @@
+/* ========= Flip 基本 ========= */
+.flipwrap{
+  width: var(--hole-card-w) !important;
+  height: calc(var(--hole-card-w) * 1.45) !important;
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  -webkit-perspective: 800px;
+  perspective: 800px;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+.flipcard{
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+  transform-origin: 52% 48%;
+  --ry: 0deg; /* 初期は裏 */
+  -webkit-transform: translateZ(0) rotateY(var(--ry));
+  transform: translateZ(0) rotateY(var(--ry));
+}
+/* 子面は固定向き（PC/iOS同一） */
+.flipcard .back,
+.flipcard .face{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.flipcard .back{
+  -webkit-transform: rotateY(0deg) translateZ(0.1px);
+  transform: rotateY(0deg) translateZ(0.1px);
+  filter: brightness(.9);
+  z-index: 1;
+}
+.flipcard .face{
+  -webkit-transform: rotateY(180deg) translateZ(0.1px);
+  transform: rotateY(180deg) translateZ(0.1px);
+  z-index: 2;
+}
+
+/* ========= Villain（席）: 一度だけ捲る ========= */
+/* transition だけで反転（animation 不使用） */
+.seat-hand .flipwrap .flipcard{
+  transition: transform 520ms cubic-bezier(.2,.7,.2,1);
+}
+/* ショーダウンで表固定（再発火なし） */
+.seat-hand .flipwrap .flipcard.is-revealed,
+.seat-hand .flipwrap .flipcard[data-revealed="1"]{
+  --ry: 180deg;
+}
+/* Sticky: 一度捲れたら以後はトランジション/アニメ停止 */
+.seat-hand .flipwrap .flipcard[data-sticky-revealed="1"]{
+  transition: none !important;
+  animation: none !important;
+}
+/* フェード保険（3D死活時） */
+.seat-hand .flipwrap .flipcard .face{ transition: opacity 280ms ease; }
+.seat-hand .flipwrap .flipcard .back{ transition: opacity 280ms ease; }
+
+/* 遅延（演出の間を作る） */
+.seat.villain .seat-hand .flipwrap:nth-child(1) .flipcard{ transition-delay: 60ms; }
+.seat.villain .seat-hand .flipwrap:nth-child(2) .flipcard{ transition-delay: 140ms; }

@@ -1,0 +1,62 @@
+/* ===================== TOPBAR — extracted styles ===================== */
+
+/* 横並びの統計パネル群 */
+.topbar{
+  min-height: var(--topbar-h, 44px);
+  display: grid;
+  align-items: center;
+  grid-auto-flow: column;
+  gap: 10px;
+  justify-content: start;
+  background: transparent !important;
+}
+
+/* 1つ1つのパネル */
+.stat{
+  display: inline-flex;
+  align-items: center;                 /* ← baseline を center に */
+  justify-content: flex-start;         /* 左寄せのまま */
+  gap: 8px;
+  padding: 8px 12px;
+  min-height: var(--topbar-h, 44px);   /* ボックス高を規定し中央化を安定 */
+  background: var(--panel, rgba(255,255,255,.06));
+  border: 1px solid var(--panel-bd, rgba(255,255,255,.14));
+  border-radius: 12px;
+}
+
+.stat--stack{
+  display: flex;
+  flex-direction: column;
+  align-items: center;                 /* 水平中央 */
+  justify-content: center;             /* 垂直中央 */
+  min-height: var(--topbar-h, 44px);
+  gap: 2px;
+}
+
+/* 行ボックスの高さの影響を受けないように */
+.stat .label,
+.stat .val{
+  line-height: 1;                      /* 余計な上下余白を排除 */
+}
+
+
+/* ラベル（薄色・小さめ） */
+.stat .label{
+  color: var(--muted, #a9b4d0);
+  font-size: 12px;
+  letter-spacing: .3px;
+}
+
+/* 値（タブラー数字・太字・可変サイズ） */
+.topbar .stat .val{
+  display: inline-flex;
+  align-items: baseline;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  font-size: clamp(
+    calc(var(--topbar-val-base, 14.5px) - 1px),
+    1vw + calc(var(--topbar-val-base, 14.5px) - 4px),
+    var(--topbar-val-max, 18px)
+  );
+}

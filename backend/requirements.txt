@@ -1,0 +1,15 @@
+# Web framework
+Flask>=3.0.0
+Flask-Cors>=4.0.0
+Flask-SocketIO>=5.3.6
+
+# Web server / async stack (gevent を使う構成)
+gunicorn>=21.2
+gevent>=24.2.1
+gevent-websocket>=0.10.1
+
+# Env
+python-dotenv>=1.0.1
+
+# Azure OpenAI SDK
+openai>=1.40.0

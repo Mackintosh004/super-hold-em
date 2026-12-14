@@ -1,0 +1,236 @@
+/* =============================================================================
+   GameRoot.css — レイアウト/トークン/背景（全体適用）
+   ※ 他のコンポーネントCSSと重複しない“横断的”な部分のみ
+============================================================================= */
+
+/* ========= Base / tokens ========= */
+:root{
+  --bg:#0f1216; --panel:rgba(255,255,255,.06); --panel-bd:rgba(255,255,255,.14);
+  --text:#eef2ff; --muted:#a9b4d0;
+  --card-w:68px; --card-h:96px;
+  --community-gap:10px; --community-y:42%;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --hole-card-w:clamp(60px,18vw,78px); --hole-card-r:8px; --hole-card-gap:clamp(4px,1.4vw,10px);
+  --topbar-val-base:14.5px; --topbar-val-max:18px; --topbar-label-fs:14.5px;
+  --topbar-h:44px; --bottombar-h:64px;
+
+  /* ▼ 追加：フロップを“重なり出発”させるための広がり量 */
+  --flop-spread: calc(var(--card-w) + var(--community-gap));
+}
+
+/* ========= Layout shell ========= */
+.game-layout{
+  position: fixed;
+  inset: 0;
+  width: calc(100vw - var(--sbw,0px));
+  display: grid;
+  grid-template-rows: var(--topbar-h) 1fr var(--bottombar-h);
+  gap: 10px;
+  padding: 12px 12px calc(12px + var(--safe-bottom));
+  color: var(--text);
+  background: transparent !important;
+  overflow: hidden;
+  overscroll-behavior: none;
+  contain: layout paint;
+  isolation: isolate;
+  height: 100dvh;
+}
+@supports not (height:100lvh){ .game-layout{ height:100dvh; } }
+@supports not (height:100dvh){ .game-layout{ height:calc(var(--vh,1vh) * 100); } }
+.game-layout.vh-locked{ height:var(--vh-lock-px,100dvh); }
+
+/* レイヤは透明のまま（各 CSS で見た目定義） */
+.topbar,.bottombar,.mid,.felt-clip{ background: transparent !important; }
+
+/* ========= 背景 ========= */
+.bg-blur{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("assets/tramp.png") center/cover no-repeat;
+  filter: blur(18px) brightness(.45) saturate(.9);
+  transform: scale(1.06);
+  pointer-events: none;
+  background-color: rgba(8,12,18,.72);
+  background-blend-mode: multiply;
+}
+.bg-blur::after{
+  content:"";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 85% at 50% 40%,
+    transparent 40%,
+    rgba(0,0,0,.35) 70%,
+    rgba(0,0,0,.65) 100%);
+}
+.game-layout > *:not(.bg-blur){ position: relative; z-index: 1; }
+@media (max-width:420px){
+  .bg-blur{ filter: blur(20px) brightness(.70) saturate(.9); }
+}
+
+/* ========= Responsive bits ========= */
+@media (max-width:720px){ .game-layout{ --community-y:48%; } }
+@media (max-width:420px){ :root{ --hole-card-w:clamp(56px,19vw,70px); } }
+@media (max-height:820px){ :root{ --hole-card-w:clamp(56px,16vw,72px); } }
+@media (max-height:740px){ :root{ --hole-card-w:clamp(52px,15vw,68px); } }
+@media (max-width:380px){ :root{ --hole-card-w:clamp(50px,18vw,64px); } }
+@media (max-width:420px), (max-height:760px){
+  .game-layout{ --community-y:46%; }
+}
+
+/* ========= State helpers ========= */
+body.no-scroll{ overflow: hidden; padding-right: var(--sbw,0px); }
+
+/* RaiseSheet/Result 表示時に下部を視覚的に隠す（高さは保持） */
+.game-layout.is-raise-open .bottombar{ visibility: hidden; }
+.game-layout.is-raise-open .abs.community{
+  left:50%; top:var(--community-y); transform:translate(-50%,-50%);
+}
+.game-layout.is-result-open .bottombar{ visibility: hidden; }
+
+/* ========= 3D保険（親のレイヤにだけ） ========= */
+.seat, .seat-body, .seat-hand, .abs.community, .abs.community .flipwrap {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/* =============================================================================
+   Animations — felt の data-* フラグに応じた見た目
+   （Felt.tsx が data-hand-dealing / data-*-revealing などを付与）
+============================================================================= */
+
+/* ハンドの配り（手札） */
+.felt[data-hand-dealing="1"] .hand-card {
+  animation: dealHand 0.45s ease-out forwards;
+}
+@keyframes dealHand {
+  from { transform: translateY(-12px) scale(0.95); opacity: 0; }
+  to   { transform: translateY(0)     scale(1.00); opacity: 1; }
+}
+
+/* ==== Community reveal animations ======================================= */
+
+/* カード列の基本レイアウト（flexで横並び＆間隔） */
+.abs.community .board{
+  display:flex;
+  align-items:center;
+  gap: var(--community-gap);
+  perspective: 800px; /* Y回転の見栄えを少しだけ良くする */
+}
+
+/* -------- フロップ：重なった中心から “広がって表向きに” -------- */
+/* 1枚目（左）：右へ寄せてスタート→定位置 */
+.felt[data-flop-revealing="1"] .abs.community .board .card:nth-child(1){
+  animation: flopSpreadL 0.70s ease-out forwards;
+}
+@keyframes flopSpreadL{
+  0%   { transform: translateX(var(--flop-spread)) rotateY(90deg); opacity: 0; }
+  100% { transform: translateX(0)                 rotateY(0deg);  opacity: 1; }
+}
+
+/* 2枚目（中央）：中央に重ねてスタート→そのまま定位置 */
+.felt[data-flop-revealing="1"] .abs.community .board .card:nth-child(2){
+  animation: flopSpreadC 0.70s ease-out forwards;
+}
+@keyframes flopSpreadC{
+  0%   { transform: translateX(0px) rotateY(90deg); opacity: 0; }
+  100% { transform: translateX(0px) rotateY(0deg);  opacity: 1; }
+}
+
+/* 3枚目（右）：左へ寄せてスタート→定位置 */
+.felt[data-flop-revealing="1"] .abs.community .board .card:nth-child(3){
+  animation: flopSpreadR 0.70s ease-out forwards;
+}
+@keyframes flopSpreadR{
+  0%   { transform: translateX(calc(-1 * var(--flop-spread))) rotateY(90deg); opacity: 0; }
+  100% { transform: translateX(0)                              rotateY(0deg);  opacity: 1; }
+}
+
+/* -------- ターン：裏から表へ -------- */
+.felt[data-turn-revealing="1"] .abs.community .board .card:nth-child(4){
+  animation: flipUpTurn 0.45s ease-in-out forwards;
+}
+
+/* -------- リバー：裏から表へ -------- */
+.felt[data-river-revealing="1"] .abs.community .board .card:nth-child(5){
+  animation: flipUpRiver 0.45s ease-in-out forwards;
+}
+
+/* 共通のY回転（裏→表）キーフレーム（調整しやすいよう個別名） */
+@keyframes flipUpTurn{
+  0%   { transform: rotateY(90deg); opacity: 0; }
+  100% { transform: rotateY(0deg);  opacity: 1; }
+}
+@keyframes flipUpRiver{
+  0%   { transform: rotateY(90deg); opacity: 0; }
+  100% { transform: rotateY(0deg);  opacity: 1; }
+}
+
+/* 3Dの積み重ね崩れを防止（親にだけ付けてOK） */
+.abs.community, .abs.community .board, .abs.community .card{
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+
+/*（参考）汎用の裏→表。ショーダウンの相手手札などでも流用 */
+@keyframes flipUp {
+  0%   { transform: rotateY(90deg); opacity: 0; }
+  100% { transform: rotateY(0deg);  opacity: 1; }
+}
+
+/* ショーダウン時、相手手札の公開 */
+.felt[data-showdown-revealing="1"] .villain .hand-card {
+  animation: flipUp 0.6s ease-in-out forwards;
+}
+
+/* ディーラーチップの移動（座標は React 側の style で差し込む） */
+.felt[data-dealer-moving="1"] .dealer-chip {
+  transition: transform 0.4s ease-in-out;
+  /* transform は React 側の style で from/to をセット */
+}
+/* ==== Community card look (padding / border / width) ===================== */
+
+/* 画像に近い間隔へ（広く感じる場合は 5px まで下げてもOK） */
+:root{ --community-gap: 6px; }
+
+/* board は余計な背景を一切持たせない */
+.abs.community .board{
+  display:flex;
+  align-items:center;
+  gap: var(--community-gap);
+  background: transparent !important;
+}
+
+/* 外側ボックス：幅はカード幅に合わせる（余白は gap のみ） */
+.abs.community .board .card{
+  width: var(--card-w);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  padding:0px
+}
+
+/* フレーム：padding/border は最小限。背景は “なし” にしてパネル感を消す */
+.abs.community .board .card .cc-frame{
+  box-sizing: border-box;
+  width: var(--card-w);
+  height: var(--card-h);
+
+  /* ▼ すっきり見せるために薄め設定 */
+  padding: 1px;
+  border-radius: 8px;
+  background: transparent;            /* ← パネルを消す */
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 内側コンポーネントをフレームにフィットさせる */
+.abs.community .board .card .cc-frame > *{
+  width: 100%;
+  height: 100%;
+  display: block;
+}

@@ -1,0 +1,113 @@
+/* ========= Flip 基本（共通） ========= */
+.flipwrap{
+  width: var(--hole-card-w) !important;
+  height: calc(var(--hole-card-w) * 1.45) !important;
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  -webkit-perspective: 800px;
+  perspective: 800px;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+.flipcard{
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
+  transform-origin: 52% 48%;
+  --ry: 0deg; /* 初期は裏 */
+  -webkit-transform: translateZ(0) rotateY(var(--ry));
+  transform: translateZ(0) rotateY(var(--ry));
+}
+/* 子面は固定向き（PC/iOS同一に） */
+.flipcard .back, .flipcard .face{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.flipcard .back{
+  -webkit-transform: rotateY(0deg) translateZ(0.1px);
+  transform: rotateY(0deg) translateZ(0.1px);
+  filter: brightness(.9);
+  z-index: 1;
+}
+.flipcard .face{
+  -webkit-transform: rotateY(180deg) translateZ(0.1px);
+  transform: rotateY(180deg) translateZ(0.1px);
+  z-index: 2;
+}
+
+/* ========= Community (board) 専用サイズ/配置 ========= */
+.abs.community{
+  left: 50%;
+  top: var(--community-y);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.2vw, var(--community-gap));
+  width: min(92%, 680px);
+  padding: 0 4px;
+  pointer-events: none;
+  z-index: 5;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+.card-row{ display: contents; }
+
+.abs.community .flipwrap{
+  -webkit-perspective: 700px;
+  perspective: 700px;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+}
+.abs.community .flipwrap .flipcard{
+  width: var(--card-w);
+  height: var(--card-h);
+}
+.abs.community .flipwrap .flipcard img{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+/* 面向き固定（場でも共通） */
+.abs.community .flipwrap .flipcard .back{
+  -webkit-transform: rotateY(0deg) translateZ(0.1px);
+  transform: rotateY(0deg) translateZ(0.1px);
+}
+.abs.community .flipwrap .flipcard .face{
+  -webkit-transform: rotateY(180deg) translateZ(0.1px);
+  transform: rotateY(180deg) translateZ(0.1px);
+}
+
+/* “しなり”フリップ（Boardのみ・変数 --ry をアニメ） */
+@keyframes flipInBoardRy {
+  0%   { --ry: 0deg; }
+  50%  { --ry: 170deg; }
+  72%  { --ry: 186deg; }
+  100% { --ry: 180deg; }
+}
+.abs.community .flipwrap.flip-flop  .flipcard{ animation: flipInBoardRy 520ms cubic-bezier(.2,.7,.2,1) forwards; }
+.abs.community .flipwrap.flip-turn  .flipcard{ animation: flipInBoardRy 640ms cubic-bezier(.2,.7,.2,1) forwards; }
+.abs.community .flipwrap.flip-river .flipcard{ animation: flipInBoardRy 720ms cubic-bezier(.2,.7,.2,1) forwards; }
+
+@media (prefers-reduced-motion: reduce){
+  .abs.community .flipwrap.flip-flop  .flipcard,
+  .abs.community .flipwrap.flip-turn  .flipcard,
+  .abs.community .flipwrap.flip-river .flipcard{
+    animation: none !important;
+    --ry: 180deg !important;
+  }
+}

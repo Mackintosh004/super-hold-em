@@ -1,0 +1,179 @@
+/* actions-row 共通 */
+.actions-row{
+  display:flex; align-items:center; justify-content:center;
+  gap:10px; height:100%;
+  background: none;
+}
+
+/* 表示制御は既存のまま */
+.actions-row.is-dim{ opacity:.35; filter:grayscale(.2); pointer-events:none; }
+.actions-row.is-locked{ pointer-events:none; opacity:.55; filter:saturate(.7); }
+.actions-row.is-hidden{ opacity:0; pointer-events:none; visibility:hidden; transition:opacity 160ms ease; }
+
+/* ここから “親なしでも効く” ボタン寸法の強制 */
+.actions-row > *{ display:inline-flex; align-items:center; margin:0; padding:0; }
+
+/* すべてのボタンを同じ高さに固定（ラップ有無に関わらず） */
+.actions-row .btn,
+.actions-row .raise-wrap .btn{
+  box-sizing:border-box;
+  height:44px; min-height:44px;            /* ← 高さを強制 */
+  min-width:92px; padding:0 16px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center;
+  position:static; transform:none; margin:0; vertical-align:middle;
+}
+
+/* ラッパーの影響で高さが変わらないように */
+.actions-row .raise-wrap{ display:inline-flex; align-items:center; }
+
+/* ボタンの見た目（既存） */
+.btn{
+  appearance:none; border-radius:12px; font-weight:900;
+  color:var(--text); background:rgba(255,255,255,.06);
+  border:1px solid var(--panel-bd);
+}
+.btn:hover{ filter:brightness(1.1); }
+.btn:disabled{ opacity:.6; cursor:not-allowed; }
+.btn.ghost{ border-color:rgba(251,113,133,.45); color:#ffd9df; }
+.btn.cta{ border-color:rgba(74,222,128,.45); color:#d9ffe8; }
+/* 半輝度は使わない */
+.actions-row.is-dim { opacity: 1; }
+/* 非表示は DOM を作らないので不要だが、保険として */
+.actions-row.is-hidden { display: none; }
+/* 共通：アウトライン系（枠だけ色） */
+.actions-row .btn.outline {
+  box-shadow: none !important;
+}
+
+/* === Check / Call：青枠 ============================== */
+/* クラス名の揺れに強くするために複数エイリアスを用意 */
+.actions-row .btn.outline.primary,
+.actions-row .btn.check,
+.actions-row .btn.check.outline {
+  border-color: rgba(37, 99, 235, 0.9);   /* blue-600 */
+  color: #bfdbfe;                          /* 読みやすい淡青 */
+}
+
+/* === Bet / Raise：緑枠 =============================== */
+.actions-row .btn.outline.success,
+.actions-row .btn.bet,
+.actions-row .btn.raise,
+.actions-row .btn.cta,               /* 既存の .cta も緑枠に寄せる */
+.actions-row .btn.cta.outline {
+  border-color: rgba(16, 185, 129, 0.95);  /* emerald-500〜600 */
+  color: #d1fae5;                           /* 淡緑 */
+}
+/* ===== やわらかアウトライン配色（上書き） ===== */
+.actions-row .btn { 
+  background: transparent !important; 
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); /* 薄い内側エッジ */
+}
+
+/* Fold（赤）— ふんわり */
+.actions-row .btn.ghost {
+  border-color: rgba(239, 68, 68, .45) !important;  /* red-500, alpha低め */
+  color: #ffdfe6 !important;
+}
+.actions-row .btn.ghost:hover:not(:disabled){
+  background: rgba(239, 68, 68, .06);
+}
+
+/* Check/Call（青）— ふんわり */
+.actions-row .btn.primary {
+  border-color: rgba(59, 130, 246, .50) !important; /* blue-500, softer */
+  color: #e8f1ff !important;
+}
+.actions-row .btn.primary:hover:not(:disabled){
+  background: rgba(59, 130, 246, .06);
+}
+
+/* Bet/Raise（緑）— ふんわり */
+.actions-row .btn.success,
+.actions-row .btn.cta {
+  border-color: rgba(74, 222, 128, .45) !important; /* emerald-500, softer */
+  color: #e6fff4 !important;
+}
+.actions-row .btn.success:hover:not(:disabled),
+.actions-row .btn.cta:hover:not(:disabled){
+  background: rgba(16, 185, 129, .06);
+}
+
+/* アクセシビリティ配慮：フォーカスリングも淡めに */
+.actions-row .btn:focus-visible{
+  outline: 2px solid rgba(147, 197, 253, .5);
+  outline-offset: 2px;
+}
+/* === 自分の手番：白いほわほわ背景 ===================== */
+.actions-row.is-myturn{
+  position: relative;              /* 擬似要素の基準 */
+  isolation: isolate;              /* glowのブレンドを閉じ込める */
+}
+
+/* 背景レイヤー（ボタンの“下”に敷く） */
+.actions-row.is-myturn::before{
+  content:"";
+  position:absolute;
+  inset:-10px -14px;               /* 少し外に広げて柔らかく */
+  border-radius:18px;
+  pointer-events:none;
+  z-index:0;
+  /* ふわっと白い楕円のグロー */
+  background:
+    radial-gradient(60% 70% at 50% 50%,
+      rgba(255,255,255,.16),
+      rgba(255,255,255,.07) 55%,
+      rgba(255,255,255,0) 72%);
+  filter: blur(8px);
+  opacity:.55;
+  animation: actions-breathe 2000ms ease-in-out infinite;
+  mix-blend-mode: screen;          /* 暗い背景に馴染ませる */
+}
+
+/* ボタンは常に前面に */
+.actions-row .btn{ position:relative; z-index:1; }
+
+/* ロック/ディム中は光らせない */
+.actions-row.is-locked.is-myturn::before,
+.actions-row.is-dim.is-myturn::before{
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+/* 動きが苦手な人向け */
+@media (prefers-reduced-motion: reduce){
+  .actions-row.is-myturn::before{
+    animation:none !important;
+    opacity:.35;
+  }
+}
+
+/* 呼吸アニメーション */
+@keyframes actions-breathe{
+  0%,100% { opacity:.20; filter: blur(8px); }
+  50%     { opacity:.95; filter: blur(18px); }
+}
+/* 横長グロー版（自分の手番） */
+.actions-row.is-myturn::before{
+  /* 横方向を大きく・縦は控えめに広げる */
+  inset: -6px -6px;                 /* 上下は -6px、左右は -32px で横長に */
+  border-radius: 28px / 14px;        /* 横: 丸め強め / 縦: 控えめ → 横長感 */
+  background: radial-gradient(120% 52% at 50% 60%,
+              rgba(255,255,255,.16),
+              rgba(255,255,255,.07) 58%,
+              rgba(255,255,255,0) 72%);
+  /* 既存の設定は維持（必要なら残す） */
+  pointer-events: none;
+  position: absolute;
+  content: "";
+  z-index: 0;
+  filter: blur(8px);
+  opacity: .55;
+  animation: actions-breathe 2400ms ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+/* さらに“超横長”にしたいときは scaleX を追加（任意） */
+.actions-row.is-myturn.super-wide::before{
+  transform: scaleX(1.25);           /* 1.1〜1.6 で好み調整 */
+  transform-origin: center;
+}

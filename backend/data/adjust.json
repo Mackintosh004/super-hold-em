@@ -1,0 +1,17 @@
+{
+  "weights": {
+    "pair": 12,
+    "trips": 38,
+    "suited2": 6,
+    "suited3": 18,
+    "conn_gap0": 8, "conn_gap1": 5, "conn_gap2": 2,
+    "triple_span_le4": 4,
+    "high_top_end": 3, "wheel_trash": -3, "low_rainbow": -2
+  },
+  "attenuation": {
+    "non_nut_flush_draw": 0.6,
+    "ss_scale_base": 0.5,
+    "ss_scale_slope": 0.5,
+    "s_scale_bonus": 0.10 
+  }
+}

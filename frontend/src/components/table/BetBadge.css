@@ -1,0 +1,27 @@
+/* ========= BetBadge (same look as before) ========= */
+.bet-badge{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+
+  /* glassy chip-like look */
+  background: rgba(236,235,235,.45);
+  color: var(--text, #eef2ff);
+  font-weight: 800;
+  border: 1px solid rgba(255,255,255,.15);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* safety: if rendered empty for any reason, hide it */
+.bet-badge:empty{
+  display: none;
+}

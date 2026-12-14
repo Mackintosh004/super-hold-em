@@ -1,0 +1,29 @@
+# ---- 秘密情報（実値は .env、ひな形は .env.example）----
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ---- ビルド成果物・デプロイ用アーカイブ ----
+backend/static/
+package.zip
+*.zip
+backend/policy_scores.json
+
+# ---- IDE / OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ---- 作業用の退避ファイル（リポジトリに含めない）----
+_archive/

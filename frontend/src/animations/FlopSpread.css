@@ -1,0 +1,99 @@
+.flop-spread {
+  position: relative;
+  display: grid;
+  place-items: center; /* 中央一点に重ねて配置 */
+  /* ▼ 追加：gap 縮小倍率（必要なら 1.0 に戻せます） */
+  --gap-mul: .85;
+}
+
+/* 3Dカードのベース */
+.flop-card3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* “同一地点に重ねる”ため中央原点 */
+  transform: translate(-50%, -50%);
+  /* ▼ 追加：にじみ/ズレ防止（画像側にも効く） */
+  image-rendering: auto;
+}
+
+/* 表裏の両面 */
+.flop-card3d .face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 8px;
+  overflow: hidden; /* 角丸を効かせる */
+  /* ▼ 追加：半透明パネル化の原因を遮断 */
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+}
+
+/* 裏面：最初に見せる */
+.flop-card3d .back {
+  transform: rotateY(180deg);
+}
+.card-back-skin {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255,255,255,.15), transparent 40%),
+    radial-gradient(circle at 70% 70%, rgba(255,255,255,.12), transparent 45%),
+    linear-gradient(135deg, #0d5, #085);
+}
+
+/* 表面：PlayingCardImage をそのまま */
+.flop-card3d .front {
+  display: grid;
+  place-items: center;
+  /* ▼ 変更：外周が“白いパネル”に見えないように透明化 */
+  background: transparent; /* 旧: #fff */
+}
+
+/* ====== アニメーション ====== */
+/* 移動しながら、裏(180deg) → 表(0deg) へ Y回転。少しだけ傾けて奥行きを強調 */
+/* ▼ 変更：translateX(var(--tx)) → translateX(calc(var(--tx) * var(--gap-mul, 1))) */
+@keyframes spreadMove {
+  0%   { transform: translate(-50%, -50%) translateX(0) rotateY(0deg) }
+  100% { transform: translate(-50%, -50%) translateX(calc(var(--tx) * var(--gap-mul, 1))) rotateY(0deg) }
+}
+@keyframes flipTurn {
+  0%   { transform: rotateY(180deg) }
+  50%  { transform: rotateY(100deg) }  /* 途中で少し奥行き強調 */
+  100% { transform: rotateY(0deg) }
+}
+
+.anim-spread-flip {
+  /* カード全体は“移動のみ”を担当。Y回転は子要素で */
+  animation: spreadMove var(--animDur) cubic-bezier(.22,.61,.36,1) var(--animDelay) both;
+}
+
+/* 両面に軽い 3D 傾き（perspective は親で設定） */
+.anim-spread-flip .face {
+  transform-origin: center;
+}
+
+/* 実際のフリップ：裏→表。start は裏(back)が見えている。 */
+.anim-spread-flip .back {
+  animation: flipTurn var(--animDur) ease-in-out var(--animDelay) both;
+}
+.anim-spread-flip .front {
+  will-change: transform;
+}
+
+/* ▼ 変更：外周の“半透明の面”を消すため影も切る（必要なら --flop-shadow 変数で制御可） */
+.anim-spread-flip {
+  /* 旧: filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); */
+  filter: var(--flop-shadow, none);
+}
+
+/* ▼ 追加：画像のにじみ/ズレ防止 */
+.flop-card3d img, .flop-card3d svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}

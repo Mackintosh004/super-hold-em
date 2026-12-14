@@ -1,0 +1,346 @@
+/* ---- Fonts ---- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Outfit:wght@500;700;800&family=Noto+Sans+JP:wght@500;700;900&display=swap');
+
+/* =========================
+   Reset / Base
+========================= */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+img, svg, video, canvas { max-inline-size: 100%; block-size: auto; }
+
+/* =========================
+   Theme Tokens (used by App.tsx)
+========================= */
+:root{
+  --bg: #0f1216;
+  --panel-bg: rgba(255,255,255,0.05);
+  --panel-bd: rgba(255,255,255,0.15);
+  --text: #f0f3fa;
+  --muted: #9aa5c4;
+  --muted-2: #cbd5e1;
+  --brand1: #7c5cff;
+  --brand2: #5f3dc4;
+  --blur: 12px;
+  --font-sans: 'Noto Sans JP', Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Outfit', 'Noto Sans JP', Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Segmented control */
+  --seg-panel: #1f1f28;
+  --seg-fg: #e7e7ea;
+  --seg-accent-ai: #22c55e; /* AI Match */
+  --seg-accent-pvp: #f59e0b; /* Online Match */
+
+  /* ---- New layout tokens ---- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --content-max: 1120px;
+  --radius-2: 10px;
+  /* 流体タイポ例：最小14px〜最大18pxの間で可変 */
+  --font-body: clamp(14px, 1.2vw + 12px, 18px);
+}
+
+/* =========================
+   Base / Background
+========================= */
+/* 100vh → 100svh/dvh の順で上書きしてモバイルの高さ揺れを回避 */
+.frame{
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  min-block-size: 100dvh;
+  display: grid;
+  place-items: center;
+  gap: var(--space-5);
+  padding-block: calc(var(--space-5) + env(safe-area-inset-top, 0px))
+                 calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding-inline: var(--space-5);
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  letter-spacing: .2px;
+  font-size: var(--font-body);
+}
+.frame::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("assets/tramp.png") center/cover no-repeat;
+  filter: blur(18px) brightness(.6);
+  opacity:.35;
+  z-index:0;
+}
+
+/* ロビー想定：
+   .frame に .card があり、.felt-wrap（ゲーム卓）が無いときだけ中央寄せ */
+.frame:has(> .card):not(:has(.felt-wrap)) {
+  /* 既存 .frame が grid のため、グリッド自身を中央に配置 */
+  place-content: center;
+}
+
+/* カード自身もセル内で中央に */
+.frame:has(> .card):not(:has(.felt-wrap)) > .card {
+  align-self: center;
+  justify-self: center;
+  /* 万一のズレ吸収（grid でも有効） */
+  margin-block: auto;
+}
+
+/* =========================
+   Layout utilities（marginの代わりに使う）
+========================= */
+.stack{ display: grid; gap: var(--space-4); }                            /* 縦積み */
+.cluster{ display:flex; flex-wrap:wrap; gap: var(--space-3); align-items:center; } /* 横並び */
+.center{ margin-inline:auto; }
+
+/* テーブル（フェルト）を安定させる：必要に応じて使う */
+.felt-wrap{
+  inline-size: min(92vw, var(--content-max));
+  aspect-ratio: 16 / 9;         /* PC横向きの標準比 */
+  position: relative;
+  border-radius: var(--radius-2);
+  overflow: hidden;             /* 子のはみ出し防止 */
+  margin-inline: auto;
+}
+/* モバイル（縦）は“縦長の比率”に切替え */
+@media (max-width: 900px){
+  .felt-wrap{ aspect-ratio: 3 / 4; inline-size: min(100vw, var(--content-max)); }
+}
+/* フェルト内の絶対配置は%＋transformで中央基準に */
+.felt-abs{ position:absolute; transform: translate(-50%, -50%); }
+
+/* 例：アクション行はフェルトの直下で固定（スクロールに強い） */
+.actions-row{
+  position: sticky;
+  inset-block-end: 0; /* 下固定にしたいなら 0、上なら inset-block-start:0 */
+  padding-block: var(--space-3);
+  background: linear-gradient(to top, rgba(0,0,0,.25), transparent);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+/* 行の横並び（既存 .row 代替ユーティリティ） */
+.row{ display:flex; align-items:center; gap: var(--space-3); }
+
+/* 端末向けの余白やフォント微調整 */
+@media (min-width: 900px){
+  .frame{ gap: var(--space-6); }
+}
+
+/* =========================
+   Card (Lobby)
+========================= */
+.card{
+  position:relative;
+  z-index:1;
+  width:min(420px, 92vw);
+  background: var(--panel-bg);
+  border:1px solid var(--panel-bd);
+  border-radius:16px;
+  padding:28px;
+  text-align:center;
+  color:var(--text);
+  box-shadow: 0 16px 40px rgba(0,0,0,.4);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  animation: fadeIn .6s ease;
+}
+.title{
+  margin:0 0 6px;
+  font-size:2rem;
+  letter-spacing:.05em;
+  font-family: var(--font-display);
+}
+.subtitle{
+  margin:0 0 20px;
+  font-size:.8rem;
+  color:var(--muted);
+  letter-spacing:.12em;
+}
+
+/* =========================
+   Inputs
+========================= */
+.label{
+  display:block;
+  text-align:left;
+  margin-bottom:6px;
+  font-size:.9rem;
+  color:#a0d2c8;
+}
+.input{
+  width:100%;
+  height:44px;
+  padding:0 14px;
+  font-size:1rem;
+  line-height:44px;
+  border-radius:10px;
+  border:1px solid #2c3748;
+  background: #11161f;
+  color:var(--text);
+  margin-bottom:18px;
+  transition: border-color .2s, box-shadow .2s;
+  box-sizing:border-box;
+}
+.input::placeholder{ color:#6b7280; opacity:1; }
+.input:focus{
+  border-color: var(--brand1);
+  box-shadow: 0 0 0 3px rgba(124,92,255,.25);
+  outline:none;
+}
+
+/* =========================
+   Buttons
+========================= */
+button, input, select, textarea {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: .2px;
+}
+.cta{
+  width:100%;
+  padding:14px;
+  font-size:1.1rem;
+  font-weight:700;
+  border:none;
+  border-radius:12px;
+  background: linear-gradient(135deg, var(--brand1), var(--brand2));
+  color:#fff;
+  cursor:pointer;
+  transition: transform .1s ease, box-shadow .2s ease;
+  margin-bottom:14px;
+}
+.cta:hover{
+  box-shadow: 0 6px 20px rgba(124,92,255,.4);
+  transform: translateY(-2px);
+}
+.settings{
+  background:transparent;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:999px;
+  padding:8px 16px;
+  font-size:.9rem;
+  color:var(--muted-2);
+  cursor:pointer;
+  transition: background .2s;
+}
+.settings:hover{ background: rgba(255,255,255,.08); }
+
+/* Fade-in */
+@keyframes fadeIn{
+  from{opacity:0; transform: translateY(10px)}
+  to{opacity:1; transform:none}
+}
+
+/* =========================
+   Segmented Control（ラジオ風）
+========================= */
+.segmented{
+  display:inline-flex;
+  align-items:stretch;
+  gap:4px;
+  padding:4px;
+  background: color-mix(in srgb, var(--seg-panel) 85%, #fff 15%);
+  border: 1px solid color-mix(in srgb, var(--seg-panel), #fff 20%);
+  border-radius:999px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 12px rgba(0,0,0,.2);
+}
+.segmented[data-disabled="true"]{ opacity:.6; pointer-events:none; }
+.segmented > .segmented-item{
+  /* 選択時の色は --accent で受ける。各nth-childで上書き */
+  --accent: var(--brand1);
+  position:relative;
+  border:0;
+  background:transparent;
+  color:var(--seg-fg);
+  padding:8px 14px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:.2px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  transition: transform .06s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+  outline:none;
+}
+.segmented > .segmented-item:hover{ transform: translateY(-1px); }
+.segmented > .segmented-item:is(:focus-visible){
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand1), white 30%);
+}
+/* Active */
+.segmented > .segmented-item.is-active,
+.segmented > .segmented-item[aria-checked="true"]{
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 84%, #ffffff 16%) 0%, var(--accent) 100%);
+  color:#0e1222;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+/* 1=AI, 2=PvP の強調色 */
+.segmented > .segmented-item:nth-child(1){ --accent: var(--seg-accent-ai); }
+.segmented > .segmented-item:nth-child(2){ --accent: var(--seg-accent-pvp); }
+.segmented .segmented-icon{
+  width:18px; height:18px; line-height:1; display:inline-block;
+  filter: drop-shadow(0 1px 0 rgba(255,255,255,.25));
+  opacity:.9;
+}
+.segmented > .segmented-item:not(.is-active) .segmented-icon{
+  filter: grayscale(.1) saturate(.9) opacity(.9);
+  opacity:.85;
+}
+.segmented > .segmented-item.is-active .segmented-icon{ filter:none; opacity:1; }
+.segmented > .segmented-item:hover .segmented-icon{ transform: translateY(-.5px); }
+
+/* 任意：ネイティブradio併用時のフォーカス色 */
+input[type="radio"]{ accent-color: var(--brand1); }
+input[type="radio"]:focus-visible{
+  outline: 2px solid color-mix(in oklab, var(--brand1), white 30%);
+  outline-offset: 2px;
+}
+/* ---- Player Name help text ---- */
+#nameHelp{
+  display:block;
+  margin-top:4px;
+  font-size:12px;
+  line-height:1.2;
+  color:rgba(0,0,0,.6);
+  transition: color .2s ease, transform .15s ease;
+  pointer-events:none;
+}
+
+/* 入力フォーカス時は少し強調 */
+#playerName:focus + #nameHelp{
+  color:rgba(0,0,0,.8);
+}
+
+/* バリデーションNG（10文字超）で赤字に */
+.input[aria-invalid="true"] + #nameHelp,
+#playerName[aria-invalid="true"] + #nameHelp{
+  color:#d00000;
+  font-weight:600;
+}
+
+/* disabled中は薄く */
+.input:disabled + #nameHelp,
+#playerName:disabled + #nameHelp{
+  color:rgba(0, 0, 0, 0.35);
+}
+
+/* 小さい画面はやや大きめに */
+@media (max-width:420px){
+  #nameHelp{ font-size:13px; }
+}
+#nameHelp{
+  margin-top: -6px !important;  /* 例: もっと上へ */
+  line-height: 1.05;
+  transform: translateY(-4px);
+  text-align: left; 
+}
+.field{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;          /* ←好きな最小間隔に */
+}

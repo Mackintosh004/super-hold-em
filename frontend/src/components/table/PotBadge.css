@@ -1,0 +1,18 @@
+/* Pot 表示（中央の丸バッジ） */
+.pot-badge{
+  transform: translate(0, 65%);
+  background: rgba(0,0,0,.45);
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  color: var(--text);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 180ms ease;
+  font-variant-numeric: tabular-nums;
+}
+.pot-badge.is-transparent{
+  opacity: 0;
+  pointer-events: none;
+}

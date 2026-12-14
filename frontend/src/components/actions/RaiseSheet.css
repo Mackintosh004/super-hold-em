@@ -1,0 +1,126 @@
+/* ===================== RAISE SHEET — extracted ===================== */
+
+/* 背景の半透明幕（画面固定・前面） */
+.raise-sheet-backdrop{
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0,0,0,.35);
+  will-change: opacity, transform;
+  transform: translateZ(0);
+}
+
+/* ボトムシート本体（画面固定・前面） */
+.raise-sheet{
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 301;                /* felt/seat/chips より前 */
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;        /* クリック可 */
+  isolation: isolate;
+}
+
+/* 内側パネル（ガラス調） */
+.raise-sheet .sheet{
+  width: min(820px, 100%);
+  border-radius: 16px 16px 0 0;
+  padding: 12px 14px;
+  color: #fff;
+  background: rgba(18,18,18,.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 -12px 36px rgba(0,0,0,.35);
+  will-change: opacity, transform;
+}
+
+/* レイアウト：左=スライダー / 右=クイック */
+.raise-panel{
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: .5rem;
+  width: 100%;
+}
+.raise-panel .col{ display:flex; flex-direction:column; gap:.6rem; }
+.raise-panel .col-right{ width:100%; }
+
+/* クイック額ボタン（4列） */
+.raise-panel .col-right .quick{
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .4rem;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.raise-panel .col-right .quick .btn{
+  min-width: 0;
+  height: 42px;
+  padding: .5rem 0;
+  font-size: 1.1em;
+  font-weight: 800;
+}
+
+/* 金額表示とスライダー */
+.raise-panel .amount{
+  min-width: 6ch; max-width: 10ch;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.1rem;
+  background: rgba(255,255,255,.08);
+  border-radius: .5rem; padding: .3rem .6rem;
+  font-variant-numeric: tabular-nums;
+}
+.col-slider{ justify-self: end; }
+.slider-wrap{
+  align-self: stretch;
+  display: flex; align-items: flex-end; justify-content: center;
+  height: 160px; padding: .25rem 0 8px;
+}
+.raise-panel input[type="range"]{
+  margin: 0;
+  width: 20px; height: 160px;
+  -webkit-appearance: slider-vertical;
+  writing-mode: bt-lr;
+}
+@supports not (-webkit-appearance: slider-vertical){
+  .slider-wrap{ height: auto; }
+  .raise-panel input[type="range"]{
+    transform: rotate(-90deg);
+    width: 160px; height: 22px;
+  }
+}
+
+/* シート内のアクション行（Cancel / Confirm） */
+.raise-panel .row-actions{
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: .5rem;
+}
+
+/* シート内ボタンの高さ（ベース .btn を流用） */
+.raise-sheet .btn{
+  height: 44px; min-height: 44px;
+  padding: 0 .9rem;
+}
+
+/* ====== ボタンのベース（ActionBar.css と同一見た目にするため再掲） ====== */
+.btn{
+  appearance:none;
+  height:44px; min-height:44px;
+  min-width:92px;
+  padding:0 16px;
+  border-radius:12px;
+  font-weight:900;
+  line-height:1;
+  display:inline-flex; align-items:center; justify-content:center;
+  color:var(--text, #eef2ff);
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--panel-bd, rgba(255,255,255,.14));
+}
+.btn:hover{ filter:brightness(1.1); }
+.btn:disabled{ opacity:.6; cursor:not-allowed; }
+.btn.ghost{ border-color:rgba(251,113,133,.45); color:#ffd9df; }
+.btn.cta  { border-color:rgba(74,222,128,.45);  color:#d9ffe8; }

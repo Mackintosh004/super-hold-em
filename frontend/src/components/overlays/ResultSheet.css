@@ -1,0 +1,188 @@
+/* ===================== RESULT SHEET — modal overlay ===================== */
+/* RaiseSheet より前面に出すため、z-index を高く設定（本体341/幕340） */
+
+/* 背景の半透明幕（固定・最前面層） */
+.raise-sheet-backdrop{
+  position: fixed;
+  inset: 0;
+  z-index: 340;
+  background: rgba(0,0,0,.45);
+  will-change: opacity, transform;
+  transform: translateZ(0);
+}
+
+/* 本体ラッパ（固定・下寄せのレイアウトを流用） */
+.raise-sheet.result{
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 341;               /* raise(301)やchip(120)より前 */
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;
+  isolation: isolate;         /* 合成安定 */
+}
+
+/* 中のパネル（ガラス調 / Result 用に中央寄せ見えになるサイズ） */
+.sheet.sheet-result{
+  width: min(760px, 92%);
+  border-radius: 16px;
+  padding: 16px 14px 18px;
+  color: #fff;
+  background: rgba(18,18,18,.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: 0 18px 48px rgba(0,0,0,.45);
+  will-change: opacity, transform;
+}
+
+/* 内側のボディ（余白と縦並び） */
+.result-body{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* タイトル（勝者の強調色は class で切替） */
+.title{
+  margin: 4px 8px 10px;
+  font-weight: 900;
+  text-align: center;
+  font-size: clamp(20px, 2.2vw, 28px);
+}
+.title.hero-win{
+  color: #c6f6d5;                 /* 柔らかいグリーン */
+  text-shadow: 0 1px 0 rgba(0,0,0,.35);
+}
+.title.villain-win{
+  color: #ffd9df;                 /* 柔らかいピンク */
+  text-shadow: 0 1px 0 rgba(0,0,0,.35);
+}
+
+/* ちょいスペーサー */
+.result-spacer{ height: 8px; }
+
+/* 戻るボタン（Raise/Action と同じトークン） */
+.btn{
+  appearance: none;
+  height: 46px; min-height: 46px;
+  min-width: 140px;
+  padding: 0 .9rem;
+  border-radius: 12px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text, #eef2ff);
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--panel-bd, rgba(255,255,255,.14));
+}
+.btn:hover{ filter: brightness(1.1); }
+.btn:disabled{ opacity: .6; cursor: not-allowed; }
+.btn.cta{
+  border-color: rgba(74,222,128,.45);
+  color: #d9ffe8;
+}
+
+/* Overlay 表示時、下部アクションを無効化（高さは保持） */
+.game-layout.is-result-open .bottombar{ visibility: hidden; }
+.game-layout.is-result-open .actions-row{ pointer-events: none; }
+/* ===================== RESULT SHEET — modal overlay ===================== */
+/* RaiseSheet より前面に出すため、z-index を高く設定（本体341/幕340） */
+
+/* 背景の半透明幕（固定・最前面層） */
+/* ★ Result 専用の幕クラス（Raise と分離） */
+.result-backdrop{
+  position: fixed;
+  inset: 0;
+  z-index: 340;                   /* RaiseSheet の backdrop(～330) より上ならOK */
+  background: rgba(0,0,0,.45);
+  will-change: opacity, transform;
+  transform: translateZ(0);
+  pointer-events: auto;
+}
+
+/* 本体ラッパ（固定・下寄せのレイアウトを流用） */
+.raise-sheet.result{
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 341;                   /* raise(301)やchip(120)より前 */
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;
+  isolation: isolate;
+}
+
+/* 中のパネル（ガラス調 / Result 用に中央寄せ見えになるサイズ） */
+.sheet.sheet-result{
+  width: min(760px, 92%);
+  border-radius: 16px;
+  padding: 16px 14px 18px;
+  color: #fff;
+  background: rgba(18,18,18,.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: 0 18px 48px rgba(0,0,0,.45);
+  will-change: opacity, transform;
+}
+
+/* 内側のボディ（余白と縦並び） */
+.result-body{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* タイトル（勝者の強調色は class で切替） */
+.title{
+  margin: 4px 8px 10px;
+  font-weight: 900;
+  text-align: center;
+  font-size: clamp(20px, 2.2vw, 28px);
+}
+.title.hero-win{
+  color: #c6f6d5;
+  text-shadow: 0 1px 0 rgba(0,0,0,.35);
+}
+.title.villain-win{
+  color: #ffd9df;
+  text-shadow: 0 1px 0 rgba(0,0,0,.35);
+}
+
+/* ちょいスペーサー */
+.result-spacer{ height: 8px; }
+
+/* 戻るボタン */
+.btn{
+  appearance: none;
+  height: 46px; min-height: 46px;
+  min-width: 140px;
+  padding: 0 .9rem;
+  border-radius: 12px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text, #eef2ff);
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--panel-bd, rgba(255,255,255,.14));
+}
+.btn:hover{ filter: brightness(1.1); }
+.btn:disabled{ opacity: .6; cursor: not-allowed; }
+.btn.cta{
+  border-color: rgba(74,222,128,.45);
+  color: #d9ffe8;
+}
+
+/* ==== リザルト中は Raise の背景を完全無効化（Result の幕は別クラスなので影響なし） ==== */
+.game-layout.is-result-open .raise-sheet-backdrop{
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Overlay 表示時、下部アクションを無効化（高さは保持） */
+.game-layout.is-result-open .bottombar{ visibility: hidden; }
+.game-layout.is-result-open .actions-row{ pointer-events: none; }

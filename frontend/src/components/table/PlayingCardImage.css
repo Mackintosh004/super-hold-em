@@ -1,0 +1,9 @@
+/* Hero/Villain共通の手札画像サイズ（変数は全体CSSのトークンを利用） */
+.seat-hand .card-img{
+  width: var(--hole-card-w) !important;
+  height: calc(var(--hole-card-w) * 1.45) !important;
+  border-radius: var(--hole-card-r);
+  object-fit: contain;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}

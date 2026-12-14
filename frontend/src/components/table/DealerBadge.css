@@ -1,0 +1,27 @@
+/* ========= Dealer badge positioning ========= */
+.pos-badges{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  --gap: 10px;
+}
+.pos-badges.pos-left{  right: calc(100% + var(--gap)); }
+.pos-badges.pos-right{ left:  calc(100% + var(--gap)); }
+
+/* ========= Dealer chip look ========= */
+.badge.badge-d{
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 50% 35%, #ffe37a 0%, #ffd24a 55%, #ffbe0b 100%);
+  border: 1px solid #a97400;
+  color: #2a1a00;
+  font-weight: 900;
+  font-size: 12px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.7) inset,
+    0 -2px 0 rgba(0,0,0,.08) inset,
+    0 6px 12px rgba(0,0,0,.25);
+}

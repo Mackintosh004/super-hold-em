@@ -1,0 +1,136 @@
+:root {
+  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root { width: 100%; }
+
+a {
+  font-weight: 500;
+  color: #646cff;
+  text-decoration: inherit;
+}
+a:hover {
+  color: #535bf2;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  justify-content: center; /* 横中央 */
+  align-items: center;      /* 縦中央 */
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3.2em;
+  line-height: 1.1;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-size: 1em;
+  font-weight: 500;
+  font-family: inherit;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: border-color 0.25s;
+}
+button:hover {
+  border-color: #646cff;
+}
+button:focus,
+button:focus-visible {
+  outline: 4px auto -webkit-focus-ring-color;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  a:hover {
+    color: #747bff;
+  }
+  button {
+    background-color: #f9f9f9;
+  }
+}
+/* --- おしゃれステッパー＆スライダー --- */
+.amount{ display:flex; gap:8px; align-items:center; }
+.amount-input{
+  width: 160px; height: 42px;
+  border-radius: 12px;
+  background:#0f1420; border:1px solid #293246;
+  color:#e7eefc; padding: 0 14px; text-align:center;
+  font-weight: 800; letter-spacing: .02em;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.amount-input::placeholder{ color:#6b7280; }
+.amount-input:focus{
+  outline:none;
+  border-color:#7c5cff;
+  box-shadow: 0 0 0 3px rgba(124,92,255,.25);
+  background:#0e1320;
+}
+
+/* 小粒の丸ボタン（±10, ±BB） */
+.step{
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.06);
+  color:#e7eefc; font-weight:800; cursor:pointer;
+  transition: transform .06s ease, background .2s ease, box-shadow .2s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+.step.mini{ padding: 6px 10px; }
+.step.ghost{ background: transparent; }
+.step:hover{ background: rgba(255,255,255,.12); transform: translateY(-1px); }
+.step:active{ transform: translateY(0); }
+
+/* スライダー（モダン） */
+.slider-wrap{ margin-top: 4px; }
+.slider{
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, #7c5cff, #5f3dc4);
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.15), 0 6px 16px rgba(0,0,0,.25);
+  opacity: .95;
+}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; border: 2px solid #7c5cff;
+  box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+.slider::-moz-range-thumb{
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; border: 2px solid #7c5cff;
+  box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+.slider::-moz-range-track{
+  height: 8px; border-radius: 999px;
+  background: linear-gradient(90deg, #7c5cff, #5f3dc4);
+}
+
+/* レイズ確定モードの強調（既存） */
+.btn.warning.confirm{
+  background: linear-gradient(135deg, #8b5cf6, #5b21b6);
+  color:#fff; border-color: transparent;
+}

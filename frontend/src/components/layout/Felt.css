@@ -1,0 +1,252 @@
+/* ===================== FELT — extracted styles ===================== */
+
+/* ====== テーブル土台 ====== */
+.mid{ position:relative; min-height:0; display:grid; place-items:center; overflow:visible; }
+.felt{
+  position:absolute; inset:0; width:min(100%,1080px); margin:auto;
+  aspect-ratio:4/5; border-radius:50%/58%;
+  background:radial-gradient(120% 90% at 50% 40%,#1b4b3a 0%,#0f2821 60%,#0b201a 100%);
+  box-shadow:inset 0 0 0 4px rgba(255,255,255,.06), inset 0 0 80px rgba(0,0,0,.4);
+}
+.felt-clip{ position:absolute; inset:0; border-radius:inherit; overflow:visible; z-index:1; }
+.abs{ position:absolute; transform:translate(-50%,-50%); }
+.abs.center{ left:50%; top:50%; }
+
+/* ====== Pot/Bet/Dealer ====== */
+.pot-badge{
+  transform:translate(0,65%);
+  background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.15);
+  padding:6px 10px; border-radius:999px; font-weight:800;
+  backdrop-filter:blur(4px); transition:opacity 180ms ease;
+}
+.pot-badge.is-transparent{ opacity:0; pointer-events:none; }
+
+.bet-anchor,.bet-layer{ position:absolute; } .bet-layer{ inset:0; }
+.pos-badges{ position:absolute; top:50%; transform:translateY(-50%); --gap:10px; }
+.pos-badges.pos-left{ right:calc(100% + var(--gap)); }
+.pos-badges.pos-right{ left:calc(100% + var(--gap)); }
+
+/* DealerBadge（既存 .badge.badge-d をここに同梱） */
+.badge.badge-d{
+  display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%;
+  background:radial-gradient(120% 120% at 50% 35%,#ffe37a 0%,#ffd24a 55%,#ffbe0b 100%);
+  border:1px solid #a97400; color:#2a1a00; font-weight:900; font-size:12px;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 -2px 0 rgba(0,0,0,.08) inset, 0 6px 12px rgba(0,0,0,.25);
+}
+
+/* ====== Rim / 座席・手札 ====== */
+.rim-layer{ position:absolute; inset:-4% -4%; z-index:5; }
+.seat{ position:absolute; transform:translate(-50%,-50%); }
+.seat-body{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+
+/* 手牌（Hero は静的画像、Villain は FlipSlot） */
+.seat-hand{
+  display:flex; align-items:center; justify-content:center; gap:var(--hole-card-gap, 10px);
+  -webkit-transform-style:preserve-3d; transform-style:preserve-3d;
+}
+.seat-hand .card-img{
+  width:var(--hole-card-w, 70px) !important;
+  height:calc(var(--hole-card-w, 70px) * 1.45) !important;
+  border-radius:var(--hole-card-r, 8px);
+  object-fit:contain;
+}
+
+/* ====== Flip（Villain/Board 共通の基本） ====== */
+.flipwrap{
+  width:var(--hole-card-w, 70px) !important; height:calc(var(--hole-card-w, 70px) * 1.45) !important;
+  aspect-ratio:5/7; margin:0; -webkit-perspective:800px; perspective:800px;
+  -webkit-transform-style:preserve-3d; transform-style:preserve-3d;
+}
+.flipcard{
+  position:relative; width:100% !important; height:100% !important;
+  -webkit-transform-style:preserve-3d; transform-style:preserve-3d;
+  -webkit-backface-visibility:hidden; backface-visibility:hidden; will-change:transform;
+  transform-origin:52% 48%;
+  --ry:0deg;                                  /* 初期は裏 */
+  -webkit-transform:translateZ(0) rotateY(var(--ry));
+  transform:translateZ(0) rotateY(var(--ry));
+}
+.flipcard .back,.flipcard .face{
+  position:absolute; inset:0; width:100%; height:100%; border-radius:8px;
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+}
+.flipcard .back{ -webkit-transform:rotateY(0deg) translateZ(0.1px); transform:rotateY(0deg) translateZ(0.1px); filter:brightness(.9); z-index:1; }
+.flipcard .face{ -webkit-transform:rotateY(180deg) translateZ(0.1px); transform:rotateY(180deg) translateZ(0.1px); z-index:2; }
+
+/* Villain：transitionで一度だけめくる（sticky時は停止） */
+.seat-hand .flipwrap .flipcard{ transition:transform 520ms cubic-bezier(.2,.7,.2,1); }
+.seat-hand .flipwrap .flipcard.is-revealed,
+.seat-hand .flipwrap .flipcard[data-revealed="1"]{ --ry:180deg; }
+.seat-hand .flipwrap .flipcard[data-sticky-revealed="1"]{
+  transition:none !important; animation:none !important;
+}
+.seat-hand .flipwrap .flipcard .face{ transition:opacity 280ms ease; }
+.seat-hand .flipwrap .flipcard .back{ transition:opacity 280ms ease; }
+.seat-hand .flipwrap .flipcard[data-revealed="1"] .face{ opacity:1; }
+.seat-hand .flipwrap .flipcard[data-revealed="1"] .back{ opacity:0; }
+/* 遅延（軽く間を持たせる） */
+.seat.villain .seat-hand .flipwrap:nth-child(1) .flipcard{ transition-delay:60ms; }
+.seat.villain .seat-hand .flipwrap:nth-child(2) .flipcard{ transition-delay:140ms; }
+
+/* ====== Community（board） ====== */
+.abs.community{
+  left:50%; top:var(--community-y, 42%); transform:translate(-50%,-50%);
+  display:flex; align-items:center; justify-content:center;
+  gap:clamp(6px,1.2vw, var(--community-gap, 10px));
+  width:min(92%,680px); padding:0 4px; pointer-events:none; z-index:5;
+  -webkit-transform-style:preserve-3d; transform-style:preserve-3d;
+}
+.card-row{ display:contents; }
+.abs.community .flipwrap{ -webkit-perspective:700px; perspective:700px; }
+.abs.community .flipwrap .flipcard{ width:var(--card-w,68px); height:var(--card-h,96px); }
+.abs.community .flipwrap .flipcard img{
+  position:absolute; inset:0; width:100%; height:100%; border-radius:8px;
+  -webkit-backface-visibility:hidden; backface-visibility:hidden;
+}
+/* 面向き固定（boardでも同じ） */
+.abs.community .flipwrap .flipcard .back{ -webkit-transform:rotateY(0deg) translateZ(0.1px); transform:rotateY(0deg) translateZ(0.1px); }
+.abs.community .flipwrap .flipcard .face{ -webkit-transform:rotateY(180deg) translateZ(0.1px); transform:rotateY(180deg) translateZ(0.1px); }
+
+/* “しなり”フリップ（flop/turn/river） */
+@keyframes flipInBoardRy {
+  0%{ --ry:0deg; } 50%{ --ry:170deg; } 72%{ --ry:186deg; } 100%{ --ry:180deg; }
+}
+.abs.community .flipwrap.flip-flop  .flipcard{ animation:flipInBoardRy 520ms cubic-bezier(.2,.7,.2,1) forwards; }
+.abs.community .flipwrap.flip-turn  .flipcard{ animation:flipInBoardRy 640ms cubic-bezier(.2,.7,.2,1) forwards; }
+.abs.community .flipwrap.flip-river .flipcard{ animation:flipInBoardRy 720ms cubic-bezier(.2,.7,.2,1) forwards; }
+
+@media (prefers-reduced-motion:reduce){
+  .abs.community .flipwrap.flip-flop  .flipcard,
+  .abs.community .flipwrap.flip-turn  .flipcard,
+  .abs.community .flipwrap.flip-river .flipcard{
+    animation:none !important; --ry:180deg !important;
+  }
+}
+
+/* ====== メタ（名前/スタック） ====== */
+.seat-meta{ display:inline-flex; align-items:center; gap:8px; margin-top:6px; white-space:nowrap; }
+.seat-name,.seat-stack{ font-size:clamp(18px,1.3vw,20px); line-height:1.2; }
+.seat-name{ font-weight:800; }
+.seat-stack{
+  color:var(--muted, #a9b4d0);
+  font-variant-numeric:tabular-nums; background:rgba(255,255,255,.06);
+  padding:2px 6px; border-radius:10px;
+}
+
+/* ====== レスポンシブ微調整 ====== */
+@media (max-width:720px){ .game-layout{ --community-y:48%; } }
+@media (max-width:420px){ :root{ --hole-card-w:clamp(56px,19vw,70px); } }
+.rim-layer .seat.villain{ transform:translate(-50%, calc(-50% + 12px)) !important; }
+@media (max-width:420px), (max-height:760px){ .rim-layer .seat.villain{ transform:translate(-50%, calc(-50% + 18px)) !important; } }
+@media (max-height:820px){ :root{ --hole-card-w:clamp(56px,16vw,72px); } }
+@media (max-height:740px){ :root{ --hole-card-w:clamp(52px,15vw,68px); } }
+@media (max-width:380px){ :root{ --hole-card-w:clamp(50px,18vw,64px); } }
+@media (max-width:420px), (max-height:760px){
+  .game-layout{ --community-y:46%; }
+  .abs.center > .pot-badge{ margin-top:10px; }
+}
+
+/* ====== ユーティリティ ====== */
+.is-transparent{ opacity:0; transition:opacity .18s ease; pointer-events:none; }
+.bet-mask-wrap.is-transparent{ opacity:0; }
+/* ===== Community row を完全正規化（サイズ/間隔/横並びを固定） ===== */
+
+/* 行：横一列・折り返しなし・gapだけで間隔を取る */
+.abs.community{
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--community-gap, 10px) !important;
+
+  /* 枠/影/背景は一切なし（iOS含む） */
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  --panel-bd: transparent; /* トークン経由の枠色も無効化 */
+}
+
+/* 行の直下に来る全要素のレイアウト汚染をリセット */
+.abs.community > *{
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ===== Boardの5枚を完全に同寸にロック（微妙な拡大を排除） ===== */
+
+/* 1) カード枠（flipwrap）をピクセル固定 */
+.abs.community .flipwrap{
+  /* board寸法に統一 */
+  width: var(--card-w, 68px) !important;
+  height: var(--card-h, 96px) !important;
+
+  /* これで他サイズ指定に“勝つ” */
+  min-width: var(--card-w, 68px) !important;
+  max-width: var(--card-w, 68px) !important;
+  min-height: var(--card-h, 96px) !important;
+  max-height: var(--card-h, 96px) !important;
+  flex: 0 0 var(--card-w, 68px) !important;
+
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* 2) 内側（flipcard）も同寸・センター原点・Z移動をやめる */
+.abs.community .flipwrap .flipcard{
+  width: 100% !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+
+  /* 大きさが変わる原因になりがちな translateZ(0) を外す */
+  transform: rotateY(var(--ry, 180deg)) !important;
+  -webkit-transform: rotateY(var(--ry, 180deg)) !important;
+  transform-origin: 50% 50% !important;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+/* 3) 画像も枠一杯にフィット（行内隙間ゼロ） */
+.abs.community .flipwrap .flipcard img{
+  position: absolute;
+  inset: 0;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  -webkit-backface-visibility: hidden;
+          backface-visibility: hidden;
+}
+
+/* 4) 念のため 4枚目/5枚目も個別に寸法を上書きして固定 */
+.abs.community .flipwrap:nth-child(4),
+.abs.community .flipwrap:nth-child(5){
+  width: var(--card-w, 68px) !important;
+  height: var(--card-h, 96px) !important;
+  min-width: var(--card-w, 68px) !important;
+  max-width: var(--card-w, 68px) !important;
+  min-height: var(--card-h, 96px) !important;
+  max-height: var(--card-h, 96px) !important;
+  flex-basis: var(--card-w, 68px) !important;
+}
+
+/* 5) iOS/WebKitの半ピクセル合成対策（保険） */
+@supports (-webkit-touch-callout: none) {
+  .abs.community .flipwrap .flipcard{
+    -webkit-transform: rotateY(var(--ry, 180deg)) !important;
+    /* translateZを使わない */
+  }
+}

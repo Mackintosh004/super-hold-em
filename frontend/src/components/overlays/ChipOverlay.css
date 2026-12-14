@@ -1,0 +1,51 @@
+/* ===================== CHIP FLY OVERLAY — mount inside .felt-clip ===================== */
+
+/* フェルト最前面レイヤ（.felt-clip を基準に absolute 配置） */
+.chip-overlay{
+  position: absolute;   /* ← フェルト内の座標系を使う */
+  inset: 0;
+  z-index: 120;         /* seat/felt より前 */
+  pointer-events: none; /* クリック透過 */
+}
+
+/* 1発の“+X”フライト */
+.chip-fly{
+  position:absolute;
+  left: var(--from-left, 50%);
+  top:  calc(var(--from-top, 50%) + var(--from-dy, 0px));
+  transform:translate(-50%,-50%);
+  animation:chip-fly-move var(--chip-fly-ms,2.2s) cubic-bezier(.22,.9,.24,1) forwards;
+  z-index:121; pointer-events:none; will-change:transform,left,top,opacity;
+}
+
+/* バッジ見た目 */
+.chip-stack{
+  min-width: 54px;
+  text-align: center;
+  font-weight: 900;
+  padding: .35rem .55rem;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255,223,88,.95) 0%, rgba(240,185,0,.9) 100%);
+  border: 2px solid rgba(255,255,255,.35);
+  box-shadow: 0 8px 20px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.15);
+  text-shadow: 0 1px 0 rgba(0,0,0,.45), 0 0 2px rgba(0,0,0,.25);
+}
+
+/* フライト軌道（--to-left/--to-top/--chip-fly-ms を GameRoot から注入） */
+@keyframes chip-fly-move{
+  0%{
+    left: var(--from-left, 50%);
+    top:  calc(var(--from-top, 50%) + var(--from-dy, 0px));
+    transform:translate(-50%,-50%) scale(.92);
+    opacity:0;
+  }
+  12%{ opacity:1; }
+  65%{ transform:translate(-50%,-50%) scale(1.06); }
+  100%{
+    left: var(--to-left, 50%);
+    top:  var(--to-top, 50%);
+    transform:translate(-50%,-50%) scale(1);
+    opacity:1;
+  }
+}
